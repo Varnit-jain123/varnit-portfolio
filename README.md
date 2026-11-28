@@ -4,7 +4,7 @@ This Repository contains the code for my Personal website.
 
 ## Portfolio Website
 
-This is the personal portfolio website of Vinamra Suman.
+This is the personal portfolio website of Varnit Jain.
 
 ## Development
 
