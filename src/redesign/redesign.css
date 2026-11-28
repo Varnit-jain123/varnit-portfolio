@@ -37,6 +37,31 @@ body.rd-body * {
   min-height: 100vh;
   overflow-x: hidden;
   cursor: default;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+body.rd-body.rd-night,
+.rd-root.rd-night {
+  --rd-bg: #0a0a0f;
+  --rd-ink: #f4f2ee;
+  --rd-muted: #a1a1aa;
+  --rd-line: #27272a;
+  --rd-accent: #ffd60a;
+}
+
+.rd-root.rd-night .rd-header {
+  mix-blend-mode: normal;
+}
+
+.rd-root.rd-night .rd-bigword-text {
+  -webkit-text-stroke: 2px rgba(244, 242, 238, 0.16);
+}
+
+.rd-section,
+.rd-bigword,
+.rd-footer {
+  position: relative;
+  z-index: 1;
 }
 
 .rd-root ::selection {
@@ -66,6 +91,34 @@ body.rd-body * {
   font-weight: 700;
   letter-spacing: 0.35em;
   font-size: 0.95rem;
+}
+
+.rd-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.rd-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  color: var(--rd-ink);
+  border: 1px solid var(--rd-line);
+  padding: 0.38rem 0.75rem;
+  font-family: var(--rd-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.rd-theme-toggle:hover {
+  border-color: var(--rd-accent);
+  background: var(--rd-accent);
+  color: #111111;
 }
 
 .rd-burger {

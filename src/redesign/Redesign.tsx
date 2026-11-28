@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FaGithub, FaLinkedinIn, FaEnvelope, FaWhatsapp } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
+import { BsSun, BsMoonStars } from "react-icons/bs";
 import { personalInfo, experience } from "../data";
 import { redesignProjects, redesignHighlights } from "./redesignData";
+import { ShootingStars } from "../components/ui/shooting-stars";
+import { StarsBackground } from "../components/ui/stars-background";
 import settings from "../assets/settings.png";
 import visualStudio from "../assets/visualStudio.png";
 import terminal from "../assets/terminal.png";
@@ -174,11 +177,22 @@ const Redesign: React.FC = () => {
   const typed = useTypewriter(HERO_TEXT);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  const [isNight, setIsNight] = useState<boolean>(() => {
+    return localStorage.getItem("rd_theme") === "night";
+  });
 
   useEffect(() => {
     document.body.classList.add("rd-body");
-    return () => document.body.classList.remove("rd-body");
+    return () => {
+      document.body.classList.remove("rd-body");
+      document.body.classList.remove("rd-night");
+    };
   }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle("rd-night", isNight);
+    localStorage.setItem("rd_theme", isNight ? "night" : "day");
+  }, [isNight]);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600);
@@ -189,21 +203,42 @@ const Redesign: React.FC = () => {
   const { socialLinks } = personalInfo;
 
   return (
-    <div className="rd-root" id="home">
+    <div className={`rd-root ${isNight ? "rd-night" : ""}`} id="home">
+      {isNight && (
+        <div
+          className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <StarsBackground />
+          <ShootingStars />
+        </div>
+      )}
+
       {/* fixed chrome */}
       <header className="rd-header">
         <a className="rd-logo" href="#home">
           VARNIT
         </a>
-        <button
-          className={`rd-burger ${menuOpen ? "rd-burger--open" : ""}`}
-          aria-label="Menu"
-          onClick={() => setMenuOpen(o => !o)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
+        <div className="rd-header-actions">
+          <button
+            className="rd-theme-toggle"
+            onClick={() => setIsNight(n => !n)}
+            aria-label={isNight ? "Switch to Day Mode" : "Switch to Night Mode"}
+            title={isNight ? "Switch to Day Mode" : "Switch to Night Mode"}
+          >
+            {isNight ? <BsSun size={16} /> : <BsMoonStars size={16} />}
+            <span>{isNight ? "DAY" : "NIGHT"}</span>
+          </button>
+          <button
+            className={`rd-burger ${menuOpen ? "rd-burger--open" : ""}`}
+            aria-label="Menu"
+            onClick={() => setMenuOpen(o => !o)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
       </header>
 
       <nav className={`rd-menu ${menuOpen ? "rd-menu--open" : ""}`}>
