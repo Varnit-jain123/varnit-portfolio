@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FaGithub, FaLinkedinIn, FaEnvelope, FaWhatsapp } from "react-icons/fa";
+import { FaGithub, FaLinkedinIn, FaEnvelope, FaWhatsapp, FaCopy, FaCheck } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
-import { BsSun, BsMoonStars } from "react-icons/bs";
+import { BsSun, BsMoonStars, BsCommand } from "react-icons/bs";
 import { personalInfo, experience } from "../data";
-import { redesignProjects, redesignHighlights } from "./redesignData";
+import { redesignProjects, redesignHighlights, skillCategories } from "./redesignData";
 import { ShootingStars } from "../components/ui/shooting-stars";
 import { StarsBackground } from "../components/ui/stars-background";
 import settings from "../assets/settings.png";
@@ -177,6 +177,12 @@ const Redesign: React.FC = () => {
   const typed = useTypewriter(HERO_TEXT);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [projectFilter, setProjectFilter] = useState<"All" | "Java" | "C++" | "Web">("All");
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [isNight, setIsNight] = useState<boolean>(() => {
     return localStorage.getItem("rd_theme") === "night";
   });
@@ -195,15 +201,82 @@ const Redesign: React.FC = () => {
   }, [isNight]);
 
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 600);
+    const onScroll = () => {
+      setShowTop(window.scrollY > 600);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0);
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen(o => !o);
+        setCmdQuery("");
+      } else if (e.key === "Escape") {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!isNight) return;
+    let raf = 0;
+    const onMouseMove = (e: MouseEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (rootRef.current) {
+          rootRef.current.style.setProperty("--mouse-x", `${e.clientX}px`);
+          rootRef.current.style.setProperty("--mouse-y", `${e.clientY}px`);
+        }
+      });
+    };
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", onMouseMove);
+    };
+  }, [isNight]);
+
+  const handleCopyEmail = () => {
+    navigator.clipboard?.writeText("varnitjain1307@gmail.com");
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2200);
+  };
+
+  const filteredProjects = redesignProjects.filter(p => {
+    if (projectFilter === "All") return true;
+    if (projectFilter === "Java") return p.stack.includes("Java");
+    if (projectFilter === "C++") return p.stack.includes("C++");
+    return p.stack.some(s => ["React.js", "HTML", "JavaScript", "Tailwind CSS", "Node.js"].includes(s));
+  });
+
   const { socialLinks } = personalInfo;
 
+  const commandActions = [
+    { label: "Jump to Home", hint: "#home", action: () => window.location.assign("#home") },
+    { label: "Jump to More About Me", hint: "#about", action: () => window.location.assign("#about") },
+    { label: "Jump to What I Do", hint: "#services", action: () => window.location.assign("#services") },
+    { label: "Jump to Experience", hint: "#experience", action: () => window.location.assign("#experience") },
+    { label: "Jump to Recent Work", hint: "#work", action: () => window.location.assign("#work") },
+    { label: "Jump to Contact", hint: "#contact", action: () => window.location.assign("#contact") },
+    { label: isNight ? "Switch to Day Mode" : "Switch to Night Mode", hint: "theme", action: () => setIsNight(n => !n) },
+    { label: "Copy Email (varnitjain1307@gmail.com)", hint: "clipboard", action: handleCopyEmail },
+    { label: "Open Resume PDF", hint: "pdf", action: () => window.open(socialLinks.resume, "_blank") },
+    { label: "Launch VarnitOS Simulation", hint: "/old", action: () => window.location.assign("/old") },
+    { label: "Open GitHub Profile", hint: "github", action: () => window.open(socialLinks.github, "_blank") },
+    { label: "Open LinkedIn Profile", hint: "linkedin", action: () => window.open(socialLinks.linkedin, "_blank") },
+  ].filter(a => a.label.toLowerCase().includes(cmdQuery.toLowerCase()));
+
   return (
-    <div className={`rd-root ${isNight ? "rd-night" : ""}`} id="home">
+    <div ref={rootRef} className={`rd-root ${isNight ? "rd-night" : ""}`} id="home">
+      <div className="rd-scroll-progress" style={{ width: `${scrollProgress}%` }} />
       {isNight && (
         <div
           className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
@@ -211,6 +284,7 @@ const Redesign: React.FC = () => {
         >
           <StarsBackground />
           <ShootingStars />
+          <div className="rd-spotlight" />
         </div>
       )}
 
@@ -220,6 +294,18 @@ const Redesign: React.FC = () => {
           VARNIT
         </a>
         <div className="rd-header-actions">
+          <button
+            className="rd-theme-toggle"
+            onClick={() => {
+              setCmdOpen(true);
+              setCmdQuery("");
+            }}
+            aria-label="Open Quick Command Palette"
+            title="Quick Command Palette (Ctrl + K)"
+          >
+            <BsCommand size={14} />
+            <span>K</span>
+          </button>
           <button
             className="rd-theme-toggle"
             onClick={() => setIsNight(n => !n)}
@@ -240,6 +326,45 @@ const Redesign: React.FC = () => {
           </button>
         </div>
       </header>
+
+      {cmdOpen && (
+        <div className="rd-cmd-overlay" onClick={() => setCmdOpen(false)}>
+          <div className="rd-cmd-modal" onClick={e => e.stopPropagation()}>
+            <input
+              type="text"
+              className="rd-cmd-input"
+              placeholder="Type a command or jump to section..."
+              value={cmdQuery}
+              onChange={e => setCmdQuery(e.target.value)}
+              autoFocus
+            />
+            <div className="rd-cmd-list">
+              {commandActions.map(item => (
+                <button
+                  key={item.label}
+                  className="rd-cmd-item"
+                  onClick={() => {
+                    item.action();
+                    setCmdOpen(false);
+                  }}
+                >
+                  <span>{item.label}</span>
+                  <span className="rd-cmd-hint">{item.hint}</span>
+                </button>
+              ))}
+              {commandActions.length === 0 && (
+                <div className="rd-cmd-empty">No matching commands</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {copiedEmail && (
+        <div className="rd-toast">
+          <FaCheck /> Copied varnitjain1307@gmail.com
+        </div>
+      )}
 
       <nav className={`rd-menu ${menuOpen ? "rd-menu--open" : ""}`}>
         {NAV_LINKS.map(l => (
@@ -282,6 +407,7 @@ const Redesign: React.FC = () => {
       <section className="rd-section rd-hero">
         <div className="rd-hero-content">
           <div className="rd-hero-left">
+
             <h1 className="rd-hero-text">
               {typed.split("\n").map((line, i, arr) => (
                 <React.Fragment key={i}>
@@ -291,6 +417,19 @@ const Redesign: React.FC = () => {
               ))}
               <span className="rd-caret" />
             </h1>
+            <div className="rd-hero-cta">
+              <a
+                className="rd-cta-primary"
+                href={socialLinks.resume}
+                target="_blank"
+                rel="noreferrer"
+              >
+                View Resume ↗
+              </a>
+              <a className="rd-cta-secondary" href="#work">
+                See My Work ↓
+              </a>
+            </div>
           </div>
 
           <div className="rd-hero-right">
@@ -424,12 +563,38 @@ const Redesign: React.FC = () => {
       <section className="rd-section" id="about">
         <Reveal>
           <div className="rd-about">
-            <h2 className="rd-h2">More About Me</h2>
+            <div className="rd-about-left">
+              <h2 className="rd-h2">More About Me</h2>
+              <div className="rd-profile-card">
+                <img
+                  src={personalInfo.profileImage}
+                  alt={personalInfo.name}
+                  className="rd-profile-img"
+                />
+                <div className="rd-profile-meta">
+                  <span className="rd-profile-name">{personalInfo.name}</span>
+                  <span className="rd-profile-sub">B.Tech. IT · SGSITS Indore</span>
+                </div>
+              </div>
+            </div>
             <div>
               {personalInfo.about.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
-              <p>{personalInfo.technologies}</p>
+              <div className="rd-skills-grid">
+                {skillCategories.map(cat => (
+                  <div className="rd-skill-group" key={cat.label}>
+                    <div className="rd-skill-label">{cat.label}</div>
+                    <div className="rd-skill-pills">
+                      {cat.items.map(item => (
+                        <span className="rd-skill-pill" key={item}>
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
               <ul className="rd-highlights">
                 {redesignHighlights.map(h => (
                   <li key={h}>{h}</li>
@@ -513,9 +678,24 @@ const Redesign: React.FC = () => {
       {/* recent work */}
       <section className="rd-section" id="work">
         <Reveal>
-          <h2 className="rd-h2">Recent Work</h2>
+          <div className="rd-work-header">
+            <h2 className="rd-h2">Recent Work</h2>
+            <div className="rd-work-filters" role="tablist" aria-label="Filter projects">
+              {(["All", "Java", "C++", "Web"] as const).map(tab => (
+                <button
+                  key={tab}
+                  role="tab"
+                  aria-selected={projectFilter === tab}
+                  className={`rd-filter-btn ${projectFilter === tab ? "rd-filter-btn--active" : ""}`}
+                  onClick={() => setProjectFilter(tab)}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="rd-work-grid">
-            {redesignProjects.map((p, i) => (
+            {filteredProjects.map((p, i) => (
               <div className="rd-work-card" key={p.title}>
                 <div className="rd-work-index">
                   {String(i + 1).padStart(2, "0")}.
@@ -561,9 +741,20 @@ const Redesign: React.FC = () => {
               architectures, or full-stack platforms — my inbox is open.
             </p>
             <div className="rd-contact-lines">
-              <a href={socialLinks.email}>
-                <FaEnvelope /> varnitjain1307@gmail.com
-              </a>
+              <div className="rd-email-row">
+                <a href={socialLinks.email}>
+                  <FaEnvelope /> varnitjain1307@gmail.com
+                </a>
+                <button
+                  type="button"
+                  className="rd-copy-btn"
+                  onClick={handleCopyEmail}
+                  title="Copy email address"
+                >
+                  {copiedEmail ? <FaCheck /> : <FaCopy />}
+                  <span>{copiedEmail ? "Copied!" : "Copy"}</span>
+                </button>
+              </div>
               {socialLinks.whatsapp && (
                 <a href={socialLinks.whatsapp} target="_blank" rel="noreferrer">
                   <FaWhatsapp /> +91 9301449539

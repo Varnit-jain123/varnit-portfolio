@@ -80,3 +80,27 @@ export const redesignHighlights: string[] = [
   "NPTEL Python for Data Science – Elite Certification (76%)",
   "JEE Main 2023 – AIR 43,848 among 11 lakh+ candidates",
 ];
+
+export interface SkillCategory {
+  label: string;
+  items: string[];
+}
+
+export const skillCategories: SkillCategory[] = [
+  {
+    label: "Languages",
+    items: ["Java", "C++", "C", "Python", "SQL", "JavaScript"],
+  },
+  {
+    label: "Web & Backend",
+    items: ["HTML", "CSS", "Tailwind CSS", "React.js", "Node.js", "Spring Boot", "REST APIs", "JDBC"],
+  },
+  {
+    label: "Tools & Cloud",
+    items: ["Git", "GitHub", "Docker", "CI/CD Pipeline", "Apache Tomcat", "AWS EC2", "Maven", "Gradle", "CMake", "Postman"],
+  },
+  {
+    label: "Databases",
+    items: ["MySQL", "Oracle Database"],
+  },
+];
