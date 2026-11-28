@@ -1,0 +1,79 @@
+{
+  "short_name": "Varnit Jain",
+  "name": "Varnit Jain - Portfolio",
+  "description": "Personal portfolio of Varnit Jain - Backend-focused Software Engineer specializing in Java frameworks, ORMs, networked systems, and REST APIs",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "48x48 32x32 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#f4f2ee",
+  "background_color": "#f4f2ee",
+  "categories": [
+    "portfolio",
+    "developer",
+    "technology"
+  ],
+  "lang": "en",
+  "scope": "/",
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Projects",
+      "short_name": "Projects",
+      "description": "View my portfolio projects",
+      "url": "/window/Projects",
+      "icons": [
+        {
+          "src": "favicon.ico",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Experience",
+      "short_name": "Experience",
+      "description": "Check out my work experience",
+      "url": "/window/Experience",
+      "icons": [
+        {
+          "src": "favicon.ico",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "short_name": "Notes",
+      "description": "Browse my knowledge base",
+      "url": "/window/Notes/all",
+      "icons": [
+        {
+          "src": "favicon.ico",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

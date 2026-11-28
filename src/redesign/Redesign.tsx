@@ -1,0 +1,568 @@
+import React, { useEffect, useRef, useState } from "react";
+import { FaGithub, FaLinkedinIn, FaEnvelope, FaWhatsapp } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
+import { personalInfo, experience } from "../data";
+import { redesignProjects, redesignHighlights } from "./redesignData";
+import settings from "../assets/settings.png";
+import visualStudio from "../assets/visualStudio.png";
+import terminal from "../assets/terminal.png";
+import notes from "../assets/notes.png";
+import "./redesign.css";
+
+const HERO_TEXT =
+  "Hello, World.\nI'm Varnit Jain.\nA Backend-Focused Software Engineer building custom frameworks, ORMs, and networked systems.";
+
+const useTypewriter = (text: string, speed = 45) => {
+  const [typed, setTyped] = useState("");
+  useEffect(() => {
+    let i = 0;
+    const id = setInterval(() => {
+      i += 1;
+      setTyped(text.slice(0, i));
+      if (i >= text.length) clearInterval(id);
+    }, speed);
+    return () => clearInterval(id);
+  }, [text, speed]);
+  return typed;
+};
+
+const Reveal: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  as?: "div" | "section";
+}> = ({ children, className = "" }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && setInView(true),
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={`rd-reveal ${inView ? "rd-reveal--in" : ""} ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
+
+const CountUp: React.FC<{ end: number; suffix?: string }> = ({
+  end,
+  suffix = "",
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        obs.disconnect();
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min((now - start) / 1500, 1);
+          setValue(Math.round(end * (1 - Math.pow(1 - t, 3))));
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [end]);
+  return (
+    <div className="rd-stat-num" ref={ref}>
+      {String(value).padStart(2, "0")}
+      {suffix}
+    </div>
+  );
+};
+
+const BigWord: React.FC<{ word: string; img: string }> = ({ word, img }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && setInView(true),
+      { threshold: 0.35 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  // parallax: word drifts sideways, object drifts vertically as you scroll past
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const progress =
+          (window.innerHeight / 2 - (rect.top + rect.height / 2)) /
+          window.innerHeight;
+        el.style.setProperty("--rd-parallax", progress.toFixed(4));
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`rd-bigword ${inView ? "rd-bigword--in" : ""}`}
+      aria-label={word}
+    >
+      <span className="rd-bigword-text" aria-hidden="true">
+        {word}
+      </span>
+      <span className="rd-bigword-obj">
+        <img src={img} alt="" loading="lazy" />
+      </span>
+    </div>
+  );
+};
+
+const NAV_LINKS = [
+  { label: "home", href: "#home" },
+  { label: "about", href: "#about" },
+  { label: "what-i-do", href: "#services" },
+  { label: "experience", href: "#experience" },
+  { label: "work", href: "#work" },
+  { label: "collab", href: "#contact" },
+  { label: "os-portfolio", href: "/old" },
+];
+
+const SERVICES = [
+  {
+    title: "01. Java & Backend Development",
+    desc: "Building backend services and REST APIs using Java, Spring Boot, Servlets, and JDBC.",
+  },
+  {
+    title: "02. Socket Programming & Networking",
+    desc: "Creating multi-user client-server applications in Java using TCP sockets and multithreading.",
+  },
+  {
+    title: "03. Web & Software Development",
+    desc: "Building responsive websites with HTML, CSS, React.js, and JavaScript, and working on ERP software modules.",
+  },
+  {
+    title: "04. Hosting & Basic Deployment",
+    desc: "Running apps with Docker, hosting projects on AWS EC2, and setting up website domains.",
+  },
+];
+
+const Redesign: React.FC = () => {
+  const typed = useTypewriter(HERO_TEXT);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.add("rd-body");
+    return () => document.body.classList.remove("rd-body");
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const { socialLinks } = personalInfo;
+
+  return (
+    <div className="rd-root" id="home">
+      {/* fixed chrome */}
+      <header className="rd-header">
+        <a className="rd-logo" href="#home">
+          VARNIT
+        </a>
+        <button
+          className={`rd-burger ${menuOpen ? "rd-burger--open" : ""}`}
+          aria-label="Menu"
+          onClick={() => setMenuOpen(o => !o)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </header>
+
+      <nav className={`rd-menu ${menuOpen ? "rd-menu--open" : ""}`}>
+        {NAV_LINKS.map(l => (
+          <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}>
+            {l.label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="rd-social">
+        <a href={socialLinks.github} target="_blank" rel="noreferrer" aria-label="GitHub">
+          <FaGithub />
+        </a>
+        <a href={socialLinks.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+          <FaLinkedinIn />
+        </a>
+        {socialLinks.whatsapp && (
+          <a href={socialLinks.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+            <FaWhatsapp />
+          </a>
+        )}
+        {socialLinks.twitter && (
+          <a href={socialLinks.twitter} target="_blank" rel="noreferrer" aria-label="X (Twitter)">
+            <FaXTwitter />
+          </a>
+        )}
+        <a href={socialLinks.email} aria-label="Email">
+          <FaEnvelope />
+        </a>
+      </div>
+
+      <button
+        className={`rd-top ${showTop ? "rd-top--visible" : ""}`}
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      >
+        ▲ back to top
+      </button>
+
+      {/* hero */}
+      <section className="rd-section rd-hero">
+        <div className="rd-hero-content">
+          <div className="rd-hero-left">
+            <h1 className="rd-hero-text">
+              {typed.split("\n").map((line, i, arr) => (
+                <React.Fragment key={i}>
+                  {line}
+                  {i < arr.length - 1 && <br />}
+                </React.Fragment>
+              ))}
+              <span className="rd-caret" />
+            </h1>
+          </div>
+
+          <div className="rd-hero-right">
+            <div className="rd-os-sneakpeek">
+              <div className="rd-os-mockup">
+                {/* macOS Titlebar */}
+                <div className="rd-os-titlebar">
+                  <div className="rd-os-traffic-lights">
+                    <span className="rd-traffic-dot rd-dot--red" />
+                    <span className="rd-traffic-dot rd-dot--yellow" />
+                    <span className="rd-traffic-dot rd-dot--green" />
+                  </div>
+                  <div className="rd-os-title">varnit-macbook — zsh</div>
+                  <div className="rd-os-badge">
+                    <span className="rd-pulse-dot" /> SNEAK PEEK
+                  </div>
+                </div>
+
+                {/* Display Screen */}
+                <a
+                  href="/old"
+                  className="rd-os-screen"
+                  title="Click to enter Full OS Experience"
+                >
+                  <video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="rd-os-video"
+                  >
+                    <source src="/images/background.mp4" type="video/mp4" />
+                  </video>
+
+                  {/* Top OS Menubar */}
+                  <div className="rd-os-menubar">
+                    <div className="rd-os-menu-items">
+                      <span className="rd-apple-logo"></span>
+                      <span className="rd-menu-active">VarnitOS</span>
+                      <span className="rd-menu-sub">File</span>
+                      <span className="rd-menu-sub">Terminal</span>
+                      <span className="rd-menu-sub">Help</span>
+                    </div>
+                    <div className="rd-os-menu-status">
+                      <span>9:41 AM</span>
+                    </div>
+                  </div>
+
+                  {/* Floating Terminal Window inside screen */}
+                  <div className="rd-os-inner-terminal">
+                    <div className="rd-inner-titlebar">
+                      <span className="rd-inner-dots">● ● ●</span>
+                      <span className="rd-inner-title">terminal — zsh</span>
+                    </div>
+                    <div className="rd-inner-body">
+                      <p className="rd-term-cmd">
+                        <span className="rd-term-user">varnit</span>
+                        <span className="rd-term-colon">:</span>
+                        <span className="rd-term-tilde">~</span>$ whoami
+                      </p>
+                      <p className="rd-term-res">Varnit Jain</p>
+                      <p className="rd-term-cmd">
+                        <span className="rd-term-user">varnit</span>
+                        <span className="rd-term-colon">:</span>
+                        <span className="rd-term-tilde">~</span>$ cat focus.json
+                      </p>
+                      <div className="rd-term-json">
+                        <span>{"{"}</span>
+                        <br />
+                        &nbsp;&nbsp;<span className="rd-j-key">"role"</span>:{" "}
+                        <span className="rd-j-val">"Backend & Java Engineer"</span>,
+                        <br />
+                        &nbsp;&nbsp;<span className="rd-j-key">"focus"</span>:{" "}
+                        <span className="rd-j-val">"Frameworks, ORMs & TCP"</span>,
+                        <br />
+                        &nbsp;&nbsp;<span className="rd-j-key">"status"</span>:{" "}
+                        <span className="rd-j-val">"SIH '25 National Finalist"</span>
+                        <br />
+                        <span>{"}"}</span>
+                      </div>
+                      <p className="rd-term-cmd">
+                        <span className="rd-term-user">varnit</span>
+                        <span className="rd-term-colon">:</span>
+                        <span className="rd-term-tilde">~</span>$ ./launch_os.sh
+                        <span className="rd-term-blink">_</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Bottom Dock */}
+                  <div className="rd-os-dock">
+                    <div className="rd-dock-icon" title="About Me">
+                      <img src={settings} alt="About" />
+                    </div>
+                    <div className="rd-dock-icon" title="Projects">
+                      <img src={visualStudio} alt="Projects" />
+                    </div>
+                    <div className="rd-dock-icon" title="Experience">
+                      <img src={terminal} alt="Experience" />
+                    </div>
+                    <div className="rd-dock-icon" title="Notes">
+                      <img src={notes} alt="Notes" />
+                    </div>
+                  </div>
+
+                  {/* Hover Overlay */}
+                  <div className="rd-os-hover-hint">
+                    <span className="rd-os-hover-pill">
+                      Launch Full OS Experience ↗
+                    </span>
+                  </div>
+                </a>
+
+                {/* Laptop Base */}
+                <div className="rd-os-laptop-base">
+                  <span className="rd-os-base-notch" />
+                  <span className="rd-os-base-label">VarnitJain</span>
+                </div>
+              </div>
+
+              <div className="rd-os-caption">
+                <span className="rd-os-badge-pill">INTERACTIVE</span>
+                <span>Click window to open full desktop simulation</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* about */}
+      <section className="rd-section" id="about">
+        <Reveal>
+          <div className="rd-about">
+            <h2 className="rd-h2">More About Me</h2>
+            <div>
+              {personalInfo.about.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+              <p>{personalInfo.technologies}</p>
+              <ul className="rd-highlights">
+                {redesignHighlights.map(h => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* stats */}
+      <section className="rd-section">
+        <Reveal>
+          <div className="rd-stats">
+            <div>
+              <CountUp end={100} suffix="K+" />
+              <div className="rd-stat-label">SIH '25 Teams Competed</div>
+            </div>
+            <div>
+              <CountUp end={2} />
+              <div className="rd-stat-label">Engineering Internships</div>
+            </div>
+            <div>
+              <CountUp end={4} />
+              <div className="rd-stat-label">Leadership & Core Dev Roles</div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* big word interludes */}
+      <BigWord word="ENGINEERING" img="/images/redesign/rocket_3d.png" />
+
+      {/* what i do */}
+      <section className="rd-section" id="services">
+        <Reveal>
+          <h2 className="rd-h2">What I Do</h2>
+          <div className="rd-services">
+            {SERVICES.map(s => (
+              <div className="rd-service" key={s.title}>
+                <h3>{s.title}</h3>
+                <p>{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      <BigWord word="INTELLIGENCE" img="/images/redesign/shield_3d.png" />
+
+      {/* experience */}
+      <section className="rd-section" id="experience">
+        <Reveal>
+          <h2 className="rd-h2">Where I've Worked</h2>
+          <div className="rd-exp">
+            {experience.map(e => (
+              <div className="rd-exp-item" key={e.companyName}>
+                <div className="rd-exp-duration">{e.duration}</div>
+                <div>
+                  <h3 className="rd-exp-role">
+                    {e.position}{" "}
+                    <span className="rd-exp-company">@ {e.companyName}</span>
+                  </h3>
+                  {e.workDone.slice(0, 2).map(w => (
+                    <p className="rd-exp-desc" key={w}>
+                      – {w}
+                    </p>
+                  ))}
+                  <div className="rd-exp-stack">
+                    [{e.techStack.slice(0, 6).join(", ")}]
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      <BigWord word="EXECUTION" img="/images/redesign/high_voltage_3d.png" />
+
+      {/* recent work */}
+      <section className="rd-section" id="work">
+        <Reveal>
+          <h2 className="rd-h2">Recent Work</h2>
+          <div className="rd-work-grid">
+            {redesignProjects.map((p, i) => (
+              <div className="rd-work-card" key={p.title}>
+                <div className="rd-work-index">
+                  {String(i + 1).padStart(2, "0")}.
+                </div>
+                <h3>{p.title}</h3>
+                <p>{p.blurb}</p>
+                <div className="rd-work-stack">[{p.stack.join(", ")}]</div>
+                <div className="rd-work-links">
+                  {p.live && (
+                    <a
+                      className="rd-work-link"
+                      href={p.live}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      view live ↗
+                    </a>
+                  )}
+                  {p.link && (
+                    <a
+                      className={`rd-work-link ${p.live ? "rd-work-link--muted" : ""}`}
+                      href={p.link}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {p.live ? "code →" : "view on github →"}
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* contact */}
+      <section className="rd-section" id="contact">
+        <Reveal>
+          <h2 className="rd-h2">Let's Collab</h2>
+          <div className="rd-contact">
+            <p className="rd-contact-blurb">
+              Whether you're building Java backend systems, networked
+              architectures, or full-stack platforms — my inbox is open.
+            </p>
+            <div className="rd-contact-lines">
+              <a href={socialLinks.email}>
+                <FaEnvelope /> varnitjain1307@gmail.com
+              </a>
+              {socialLinks.whatsapp && (
+                <a href={socialLinks.whatsapp} target="_blank" rel="noreferrer">
+                  <FaWhatsapp /> +91 9301449539
+                </a>
+              )}
+              <a href={socialLinks.github} target="_blank" rel="noreferrer">
+                <FaGithub /> github.com/Varnit-jain123
+              </a>
+              <a href={socialLinks.linkedin} target="_blank" rel="noreferrer">
+                <FaLinkedinIn /> LinkedIn
+              </a>
+              {socialLinks.twitter && (
+                <a href={socialLinks.twitter} target="_blank" rel="noreferrer">
+                  <FaXTwitter /> X (Twitter)
+                </a>
+              )}
+              <a href={socialLinks.resume} target="_blank" rel="noreferrer">
+                📄 resume
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      <footer className="rd-footer">
+        <p>
+          Made with <span className="rd-heart">❤</span> by Varnit.
+        </p>
+        <a className="rd-footer-alt" href="/old">
+          → also try the OS-style portfolio
+        </a>
+      </footer>
+    </div>
+  );
+};
+
+export default Redesign;
